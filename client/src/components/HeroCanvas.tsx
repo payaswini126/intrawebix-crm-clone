@@ -38,7 +38,7 @@ export function HeroCanvas({ onCoords }: { onCoords?: (x: number, y: number, p: 
       bubbles.push({ x: p.x, y: p.y, vx: (Math.random() - 0.5) * 2, vy: Math.random() * 1.5, o, w: WORDS[Math.floor(Math.random() * WORDS.length)], lane: Math.floor(Math.random() * 3), held: false, life: 0 });
       if (bubbles.length > 34) bubbles.shift();
     };
-    for (let i = 0; i < 16; i++) { spawn(); const b = bubbles[i]; b.y += Math.random() * H * 0.5; b.life = 200; }
+    for (let i = 0; i < 16; i++) { spawn(); const b = bubbles[i]; const f = (i / 16) * 0.9; b.x += (W / 2 - b.x) * f; b.y += (H * 0.9 - b.y) * f; b.vy = 1.5; b.life = 200; }
     const scrollP = () => Math.min(1, Math.max(0, window.scrollY / (H * 0.8)));
     const rr = (x: number, y: number, w: number, h: number, r: number) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); };
     const draw = () => {
@@ -70,10 +70,10 @@ export function HeroCanvas({ onCoords }: { onCoords?: (x: number, y: number, p: 
         if (!b.held) {
           const tx = p > 0.05 ? W / 2 + (b.lane - 1) * Math.min(220, W * 0.26) : ib.x;
           const ty = p > 0.05 ? H * 0.5 + ((bubbles.indexOf(b) % 8) * H * 0.05) : ib.y;
-          b.vx += (tx - b.x) * 0.0009 * (1 + p * 3); b.vy += (ty - b.y) * 0.0009 * (1 + p * 3) + 0.02;
+          const ddx = tx - b.x, ddy = ty - b.y, dd = Math.hypot(ddx, ddy) || 1; const sp = p > 0.05 ? Math.min(6, dd * 0.05) : 2.2; b.vx += ((ddx / dd) * sp - b.vx) * 0.05; b.vy += ((ddy / dd) * sp - b.vy) * 0.05;
           const dx = mouse.x - b.x, dy = mouse.y - b.y, d = Math.hypot(dx, dy);
           if (d < 160 && d > 1) { b.vx += (dx / d) * 0.35; b.vy += (dy / d) * 0.35; }
-          b.vx *= 0.95; b.vy *= 0.95; b.x += b.vx; b.y += b.vy;
+          b.x += b.vx; b.y += b.vy;
         }
         const w = ctx.measureText(b.w).width + 46; const o = ORBS[b.o];
         ctx.font = '600 13px "Bricolage Grotesque", system-ui'; ctx.textBaseline = 'middle';
