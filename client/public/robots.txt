@@ -1,0 +1,6 @@
+# robots.txt for https://intrawebix-crm-clone.vercel.app/
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://intrawebix-crm-clone.vercel.app/sitemap.xml
